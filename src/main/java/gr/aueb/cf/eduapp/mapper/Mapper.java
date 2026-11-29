@@ -32,6 +32,7 @@ public class Mapper {
         User user = new User();
         user.setUsername(userDTO.username());
         user.setPassword(userDTO.password());
+        user.setEmail(userDTO.email());
 
         teacher.addUser(user);
 
