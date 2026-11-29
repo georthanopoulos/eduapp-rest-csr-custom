@@ -7,6 +7,7 @@ import gr.aueb.cf.eduapp.repository.RoleRepository;
 import gr.aueb.cf.eduapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,6 +27,10 @@ public class AdminBootstrapConfig {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${app.admin.email}")
+    private String adminEmail;
+
+
     @Bean
     public CommandLineRunner initAdmin() {   // CLR is a special springBoot interface. Whichever bean implements it, it automatically runs ONCE, right after the boot of the app!
         return args -> {
@@ -43,6 +48,7 @@ public class AdminBootstrapConfig {
             User admin = new User();
             admin.setUsername(ADMIN_USERNAME);
             admin.setPassword(passwordEncoder.encode(tempPassword));              // BCrypt
+            admin.setEmail(adminEmail);
             admin.setRole(adminRole);
 
             userRepository.save(admin);
