@@ -51,6 +51,7 @@ public class AdminBootstrapConfig {
             admin.setPassword(passwordEncoder.encode(tempPassword));              // BCrypt
             admin.setEmail(adminEmail);
             admin.setRole(adminRole);
+            admin.setMustChangePassword(true);
 
             userRepository.save(admin);
 
@@ -58,7 +59,7 @@ public class AdminBootstrapConfig {
             log.warn(" FIRST ADMIN USER CREATED");
             log.warn(" username: {}", adminUsername);                         // stated as WARN in order to be easily visible within the log.
             log.warn(" password: {}", tempPassword);                       // password is presented in the logs ONLY (NOT IN ANY HTTP RESPONSE. NOT VIA INTERNET!)
-            log.warn(" (Please change your password after the first login!)");
+            log.warn(" (This is a temporary password and must be changed after the first login!)");
             log.warn("=========================================================");
         };
     }
