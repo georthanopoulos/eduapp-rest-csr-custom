@@ -21,11 +21,12 @@ import java.util.Base64;
 @Slf4j                                  // creates a log object automatically in the background so that we can write: log.warn(...) without having to create a separate logger.
 public class AdminBootstrapConfig {
 
-    private static final String ADMIN_USERNAME = "admin";
-
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${app.admin.username}")
+    private String adminUsername;
 
     @Value("${app.admin.email}")
     private String adminEmail;
@@ -46,7 +47,7 @@ public class AdminBootstrapConfig {
             String tempPassword = generateSecurePassword();  // Method that creates a random secure password. See at the bottom of this class.
 
             User admin = new User();
-            admin.setUsername(ADMIN_USERNAME);
+            admin.setUsername(adminUsername);
             admin.setPassword(passwordEncoder.encode(tempPassword));              // BCrypt
             admin.setEmail(adminEmail);
             admin.setRole(adminRole);
@@ -55,7 +56,7 @@ public class AdminBootstrapConfig {
 
             log.warn("=========================================================");
             log.warn(" FIRST ADMIN USER CREATED");
-            log.warn(" username: {}", ADMIN_USERNAME);                         // stated as WARN in order to be easily visible within the log.
+            log.warn(" username: {}", adminUsername);                         // stated as WARN in order to be easily visible within the log.
             log.warn(" password: {}", tempPassword);                       // password is presented in the logs ONLY (NOT IN ANY HTTP RESPONSE. NOT VIA INTERNET!)
             log.warn(" (Please change your password after the first login!)");
             log.warn("=========================================================");
