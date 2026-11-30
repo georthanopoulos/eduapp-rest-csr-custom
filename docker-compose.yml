@@ -17,5 +17,13 @@ services:
       retries: 5
     restart: unless-stopped
 
+  mailpit:
+    image: axllent/mailpit
+    container_name: mailpit_db10_edu_custom
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    restart: unless-stopped
+
 volumes:
   postgres_data10_edu_custom:
