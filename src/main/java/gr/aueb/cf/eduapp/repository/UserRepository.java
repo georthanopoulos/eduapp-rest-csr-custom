@@ -20,4 +20,6 @@ public interface UserRepository extends JpaRepository<User, Long>,
     Optional<User> findByUsernameAndDeletedFalse(String username);
 
     boolean existsByRole_Name(String roleName);     // addition that will be used in AdminBootstrapConfig.
+
+    boolean existsByEmail(String email);
 }

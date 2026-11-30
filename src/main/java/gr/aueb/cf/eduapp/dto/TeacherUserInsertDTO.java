@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.Locale;
+
 public record TeacherUserInsertDTO(
 
     @NotNull
@@ -22,8 +24,14 @@ public record TeacherUserInsertDTO(
     String email
 
 ) {
+    public TeacherUserInsertDTO {
+        if (email != null) {
+            email = email.trim().toLowerCase(Locale.ROOT);
+        }
+    }
+
     @Override
     public String toString() {
-        return "TeacherUserInsertDTO[username=" + username + ", password=*****, email=*****,]";
+        return "TeacherUserInsertDTO[username=" + username + ", password=*****, email=*****]";
     }
 }
