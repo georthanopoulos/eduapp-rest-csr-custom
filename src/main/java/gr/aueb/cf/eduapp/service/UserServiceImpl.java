@@ -44,7 +44,7 @@ public class UserServiceImpl implements IUserService {
             throws EntityAlreadyExistsException, EntityInvalidArgumentException {
 
         if (userRepository.findByUsername(userInsertDTO.username()).isPresent()) {
-            throw new EntityAlreadyExistsException("User", "User with username=" + userInsertDTO.username() + " already exists");
+            throw new EntityAlreadyExistsException("User", "User with this username already exists");
         }
 
         if (userRepository.existsByEmail(userInsertDTO.email())) {
@@ -52,13 +52,15 @@ public class UserServiceImpl implements IUserService {
         }
 
         User user = mapper.mapToUserEntity(userInsertDTO);
-        user.setPassword(passwordEncoder.encode(userInsertDTO.password()));
 
         Role role = roleRepository.findById(userInsertDTO.roleId())
                 .orElseThrow(() -> new EntityInvalidArgumentException("Role", "Role with id=" + userInsertDTO.roleId() + " does not exist"));
         role.addUser(user);
+
+        user.setPassword(passwordEncoder.encode(userInsertDTO.password()));
+
         userRepository.save(user);
-        log.info("User with username={} saved successfully", userInsertDTO.username());
+        log.info("User with uuid={} saved successfully.", user.getUuid());
         return mapper.mapToUserReadOnlyDTO(user);
     }
 
