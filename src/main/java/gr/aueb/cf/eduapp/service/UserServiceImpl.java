@@ -42,27 +42,24 @@ public class UserServiceImpl implements IUserService {
     @Transactional(rollbackFor = {EntityAlreadyExistsException.class, EntityInvalidArgumentException.class})
     public UserReadOnlyDTO saveUser(UserInsertDTO userInsertDTO)
             throws EntityAlreadyExistsException, EntityInvalidArgumentException {
-        try {
-            if (userRepository.findByUsername(userInsertDTO.username()).isPresent()) {
-                throw new EntityAlreadyExistsException("User", "User with username=" + userInsertDTO.username() + " already exists");
-            }
 
-            User user = mapper.mapToUserEntity(userInsertDTO);
-            user.setPassword(passwordEncoder.encode(userInsertDTO.password()));
-
-            Role role = roleRepository.findById(userInsertDTO.roleId())
-                    .orElseThrow(() -> new EntityInvalidArgumentException("Role", "Role with id=" + userInsertDTO.roleId() + " does not exist"));
-            role.addUser(user);
-            userRepository.save(user);
-            log.info("User with username={} saved successfully", userInsertDTO.username());
-            return mapper.mapToUserReadOnlyDTO(user);
-        } catch (EntityAlreadyExistsException e) {
-            log.error("Save failed. User with username={} already exists", userInsertDTO.username());
-            throw e;
-        } catch (EntityInvalidArgumentException e) {
-            log.error("Save failed. Invalid arguments for user with username={}", userInsertDTO.username());
-            throw e;
+        if (userRepository.findByUsername(userInsertDTO.username()).isPresent()) {
+            throw new EntityAlreadyExistsException("User", "User with username=" + userInsertDTO.username() + " already exists");
         }
+
+        if (userRepository.existsByEmail(userInsertDTO.email())) {
+            throw new EntityAlreadyExistsException("User", "User with this email already exists");
+        }
+
+        User user = mapper.mapToUserEntity(userInsertDTO);
+        user.setPassword(passwordEncoder.encode(userInsertDTO.password()));
+
+        Role role = roleRepository.findById(userInsertDTO.roleId())
+                .orElseThrow(() -> new EntityInvalidArgumentException("Role", "Role with id=" + userInsertDTO.roleId() + " does not exist"));
+        role.addUser(user);
+        userRepository.save(user);
+        log.info("User with username={} saved successfully", userInsertDTO.username());
+        return mapper.mapToUserReadOnlyDTO(user);
     }
 
     @Override
