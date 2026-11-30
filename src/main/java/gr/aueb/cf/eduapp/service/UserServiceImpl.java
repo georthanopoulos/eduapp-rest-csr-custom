@@ -23,7 +23,7 @@ import java.util.UUID;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class UserService implements IUserService {
+public class UserServiceImpl implements IUserService {
 
     private final UserRepository userRepository;
     private final Mapper mapper;
@@ -31,7 +31,7 @@ public class UserService implements IUserService {
     private final PasswordEncoder passwordEncoder;
 
 //    @Autowired
-//    public UserService(UserRepository userRepository, Mapper mapper, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
+//    public UserServiceImpl(UserRepository userRepository, Mapper mapper, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
 //        this.userRepository = userRepository;
 //        this.mapper = mapper;
 //        this.roleRepository = roleRepository;
