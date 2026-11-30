@@ -1,8 +1,12 @@
 package gr.aueb.cf.eduapp.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.util.Locale;
 
 public record UserInsertDTO(
 
@@ -15,10 +19,21 @@ public record UserInsertDTO(
         String password,
 
         @NotNull
-        Long roleId
+        Long roleId,
+
+        @NotBlank
+        @Email
+        @Size(max = 255)
+        String email
 ) {
+    public UserInsertDTO {
+        if (email != null) {
+            email = email.trim().toLowerCase(Locale.ROOT);
+        }
+    }
+
     @Override
     public String toString() {
-        return "UserInsertDTO[username=" + username + ", password=*****, roleId=" + roleId + "]";
+        return "UserInsertDTO[username=" + username + ", password=*****, roleId=" + roleId + ", email=***** ]";
     }
 }
