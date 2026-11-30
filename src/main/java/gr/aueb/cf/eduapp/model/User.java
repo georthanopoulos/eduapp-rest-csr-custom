@@ -49,11 +49,6 @@ public class User extends AbstractEntity implements UserDetails {
     @OneToOne(mappedBy = "user")
     private Teacher teacher;
 
-    public User(String username, String password) {
-        this.username = username;
-        this.password = password;
-    }
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         Set<GrantedAuthority> grantedAuthorities =  new HashSet<>();

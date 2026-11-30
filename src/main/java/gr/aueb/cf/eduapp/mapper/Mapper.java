@@ -10,7 +10,13 @@ import org.springframework.stereotype.Component;
 public class Mapper {
 
     public User mapToUserEntity(UserInsertDTO insertDTO) {
-        return new User(insertDTO.username(), insertDTO.password());
+
+            User user = new User();
+            user.setUsername(insertDTO.username());
+            user.setPassword(insertDTO.password());
+            user.setEmail(insertDTO.email());
+
+        return user;
     }
 
     public UserReadOnlyDTO mapToUserReadOnlyDTO(User user) {
