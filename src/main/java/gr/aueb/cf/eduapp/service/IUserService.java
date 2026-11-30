@@ -21,4 +21,6 @@ public interface IUserService {
 
     void changePassword(UUID uuid, PasswordUpdateDTO dto)    // plain "void". the public is always meant when we are on Interface-level! (would be redundant if included)! Unlike to a class case scenario when the plain "void" means PACKAGE-PRIVATE, therefore the "public" must be EXPLICITLY stated if needed.
             throws EntityNotFoundException, EntityInvalidArgumentException;
+
+    boolean isUserEmailExists(String email);
 }

@@ -124,4 +124,10 @@ public class UserService implements IUserService {
             throw e;
         }
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isUserEmailExists(String email) {
+        return userRepository.existsByEmail(email);
+    }
 }
