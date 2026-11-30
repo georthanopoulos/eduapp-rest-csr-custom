@@ -37,7 +37,7 @@ public class TeacherInsertValidator implements Validator {
             errors.rejectValue("personalInfoInsertDTO.amka", "teacher.amka.exists", "Teacher with this amka already exists");
         }
 
-        if(teacherInsertDTO.personalInfoInsertDTO() != null && teacherInsertDTO.personalInfoInsertDTO().identityNumber() != null &&
+        if (teacherInsertDTO.personalInfoInsertDTO() != null && teacherInsertDTO.personalInfoInsertDTO().identityNumber() != null &&
                 teacherService.isIdentityNumberExists(teacherInsertDTO.personalInfoInsertDTO().identityNumber())) {
             log.warn("Save failed. Teacher with this identity number already exists");
             errors.rejectValue("personalInfoInsertDTO.identityNumber", "teacher.identityNumber.exists", "Teacher with this identity number already exists");
@@ -47,6 +47,12 @@ public class TeacherInsertValidator implements Validator {
                 userService.isUserExists(teacherInsertDTO.teacherUserInsertDTO().username())) {
             log.warn("Save failed. Teacher with this username already exists");
             errors.rejectValue("teacherUserInsertDTO.username", "teacher.username.exists", "Teacher with this username already exists");
+        }
+
+        if (teacherInsertDTO.teacherUserInsertDTO() != null && teacherInsertDTO.teacherUserInsertDTO().email() != null &&
+                userService.isUserEmailExists(teacherInsertDTO.teacherUserInsertDTO().email())) {
+            log.warn("Save failed. Teacher with this email already exists");
+            errors.rejectValue("teacherUserInsertDTO.email", "teacher.email.exists", "Teacher with this email already exists");
         }
     }
 }
