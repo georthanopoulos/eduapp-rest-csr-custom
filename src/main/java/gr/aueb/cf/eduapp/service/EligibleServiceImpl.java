@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class EligibleService implements IEligibleService {
+public class EligibleServiceImpl implements IEligibleService {
 
     private final Map<String, JobStatusDTO> jobStatusMap = new ConcurrentHashMap<>();
     private final TeacherRepository teacherRepository;
