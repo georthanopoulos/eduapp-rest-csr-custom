@@ -1,6 +1,6 @@
-package gr.aueb.cf.eduapp.core.events;
+package gr.aueb.cf.eduapp.service;
 
-import gr.aueb.cf.eduapp.service.IEmailService;
+import gr.aueb.cf.eduapp.core.events.TemporaryPasswordIssuedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
