@@ -1,6 +1,11 @@
 package gr.aueb.cf.eduapp.mapper;
 
-import gr.aueb.cf.eduapp.dto.*;
+import gr.aueb.cf.eduapp.dto.PersonalInfoInsertDTO;
+import gr.aueb.cf.eduapp.dto.TeacherInsertDTO;
+import gr.aueb.cf.eduapp.dto.TeacherReadOnlyDTO;
+import gr.aueb.cf.eduapp.dto.TeacherUserInsertDTO;
+import gr.aueb.cf.eduapp.dto.UserInsertDTO;
+import gr.aueb.cf.eduapp.dto.UserReadOnlyDTO;
 import gr.aueb.cf.eduapp.model.PersonalInfo;
 import gr.aueb.cf.eduapp.model.Teacher;
 import gr.aueb.cf.eduapp.model.User;
@@ -11,11 +16,9 @@ public class Mapper {
 
     public User mapToUserEntity(UserInsertDTO insertDTO) {
 
-            User user = new User();
-            user.setUsername(insertDTO.username());
-            user.setPassword(insertDTO.password());
-            user.setEmail(insertDTO.email());
-
+        User user = new User();
+        user.setUsername(insertDTO.username());
+        user.setEmail(insertDTO.email());
         return user;
     }
 
