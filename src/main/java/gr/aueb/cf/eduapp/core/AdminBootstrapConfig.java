@@ -13,9 +13,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.security.SecureRandom;
-import java.util.Base64;
-
 @Configuration                                       // "This class contains beans that you must create during startup."
 @RequiredArgsConstructor                    // Creates automatically a constructor-with all final fields included-so that Spring performs Dependency Injection.
 @Slf4j                                  // creates a log object automatically in the background so that we can write: log.warn(...) without having to create a separate logger.
@@ -24,6 +21,7 @@ public class AdminBootstrapConfig {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordGenerator passwordGenerator;
 
     @Value("${app.admin.username}")
     private String adminUsername;
@@ -44,7 +42,7 @@ public class AdminBootstrapConfig {
                     .orElseThrow(() -> new IllegalStateException(
                             "Role '%s' not found in database. Check that the Flyway migrations in db/migration have been applied.".formatted(RoleName.ADMIN.name())));
 
-            String tempPassword = generateSecurePassword();  // Method that creates a random secure password. See at the bottom of this class.
+            String tempPassword = passwordGenerator.generateSecurePassword();  // Method that creates a random secure password. See Password Generator.
 
             User admin = new User();
             admin.setUsername(adminUsername);
@@ -62,12 +60,5 @@ public class AdminBootstrapConfig {
             log.warn(" (This is a temporary password and must be changed after the first login!)");
             log.warn("=========================================================");
         };
-    }
-
-    private String generateSecurePassword() {
-        SecureRandom random = new SecureRandom();        // secureRandom -> safer than plain random
-        byte[] bytes = new byte[18];                     // 18 bytes of random data converted into a Base64 string (letters/numbers) safe to de included in a URL/JSON. Resulting in a 24 character-password.
-        random.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }
