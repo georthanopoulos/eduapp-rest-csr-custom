@@ -3,8 +3,10 @@ package gr.aueb.cf.eduapp.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -14,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Async
 public class EmailServiceImpl implements IEmailService {
 
     private static final DateTimeFormatter EXPIRY_FORMAT =
@@ -48,8 +51,12 @@ public class EmailServiceImpl implements IEmailService {
         If you did not expect this email, please contact the administrator.
         """.formatted(username, username, temporaryPassword, expiresAtText));
 
-        mailSender.send(message);
-
+        try {
+            mailSender.send(message);
+        } catch (MailException e) {
+            log.error("Failed to send temporary password email: {}", e.getClass().getSimpleName());    // error category without leaking clients sensitive data (GDPR). INFO level recommended in production
+            log.debug("Mail failure details", e);          // full details, may contain the recipient address, keep debug off in production. SOS!
+        }
     }
 
     @Override
@@ -68,7 +75,12 @@ public class EmailServiceImpl implements IEmailService {
         If you did not make this change, please contact the administrator immediately.
         """.formatted(username));
 
-        mailSender.send(message);
+        try {
+            mailSender.send(message);
+        } catch (MailException e) {
+            log.error("Failed to send password changed confirmation email: {}", e.getClass().getSimpleName());    // error category without leaking clients sensitive data (GDPR). INFO level recommended in production!
+            log.debug("Mail failure details", e);          // full details, may contain the recipient address, keep debug off in production. SOS!
+        }
 
     }
 }
