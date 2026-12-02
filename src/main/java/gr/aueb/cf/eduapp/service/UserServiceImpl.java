@@ -1,6 +1,7 @@
 package gr.aueb.cf.eduapp.service;
 
 import gr.aueb.cf.eduapp.core.PasswordGenerator;
+import gr.aueb.cf.eduapp.core.events.TemporaryPasswordIssuedEvent;
 import gr.aueb.cf.eduapp.core.exceptions.EntityAlreadyExistsException;
 import gr.aueb.cf.eduapp.core.exceptions.EntityInvalidArgumentException;
 import gr.aueb.cf.eduapp.core.exceptions.EntityNotFoundException;
@@ -15,6 +16,7 @@ import gr.aueb.cf.eduapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -34,7 +36,7 @@ public class UserServiceImpl implements IUserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final PasswordGenerator passwordGenerator;
-    private final IEmailService emailService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Value("${app.security.temporary-password-validity-hours}")
     private long temporaryPasswordValidityHours;
@@ -61,10 +63,20 @@ public class UserServiceImpl implements IUserService {
         String temporaryPassword = passwordGenerator.generateSecurePassword();
         user.setPassword(passwordEncoder.encode(temporaryPassword));
         user.setMustChangePassword(true);
-        user.setTemporaryPasswordExpiresAt(Instant.now().plus(temporaryPasswordValidityHours, ChronoUnit.HOURS));
+
+        Instant expiresAt = Instant.now().plus(temporaryPasswordValidityHours, ChronoUnit.HOURS);
+        user.setTemporaryPasswordExpiresAt(expiresAt);
 
         userRepository.save(user);
         log.info("User with uuid={} saved successfully.", user.getUuid());
+
+        eventPublisher.publishEvent(new TemporaryPasswordIssuedEvent(
+                        user.getEmail(),
+                        user.getUsername(),
+                        temporaryPassword,
+                        expiresAt
+                ));
+
         return mapper.mapToUserReadOnlyDTO(user);
     }
 
