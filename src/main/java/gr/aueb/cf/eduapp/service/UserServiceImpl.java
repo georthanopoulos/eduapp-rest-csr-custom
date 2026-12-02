@@ -1,5 +1,6 @@
 package gr.aueb.cf.eduapp.service;
 
+import gr.aueb.cf.eduapp.core.PasswordGenerator;
 import gr.aueb.cf.eduapp.core.exceptions.EntityAlreadyExistsException;
 import gr.aueb.cf.eduapp.core.exceptions.EntityInvalidArgumentException;
 import gr.aueb.cf.eduapp.core.exceptions.EntityNotFoundException;
@@ -13,11 +14,14 @@ import gr.aueb.cf.eduapp.repository.RoleRepository;
 import gr.aueb.cf.eduapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @Service
@@ -29,14 +33,11 @@ public class UserServiceImpl implements IUserService {
     private final Mapper mapper;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordGenerator passwordGenerator;
+    private final IEmailService emailService;
 
-//    @Autowired
-//    public UserServiceImpl(UserRepository userRepository, Mapper mapper, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
-//        this.userRepository = userRepository;
-//        this.mapper = mapper;
-//        this.roleRepository = roleRepository;
-//        this.passwordEncoder = passwordEncoder;
-//    }
+    @Value("${app.security.temporary-password-validity-hours}")
+    private long temporaryPasswordValidityHours;
 
     @Override
     @Transactional(rollbackFor = {EntityAlreadyExistsException.class, EntityInvalidArgumentException.class})
@@ -57,7 +58,10 @@ public class UserServiceImpl implements IUserService {
                 .orElseThrow(() -> new EntityInvalidArgumentException("Role", "Role with id=" + userInsertDTO.roleId() + " does not exist"));
         role.addUser(user);
 
-        user.setPassword(passwordEncoder.encode(userInsertDTO.password()));
+        String temporaryPassword = passwordGenerator.generateSecurePassword();
+        user.setPassword(passwordEncoder.encode(temporaryPassword));
+        user.setMustChangePassword(true);
+        user.setTemporaryPasswordExpiresAt(Instant.now().plus(temporaryPasswordValidityHours, ChronoUnit.HOURS));
 
         userRepository.save(user);
         log.info("User with uuid={} saved successfully.", user.getUuid());
