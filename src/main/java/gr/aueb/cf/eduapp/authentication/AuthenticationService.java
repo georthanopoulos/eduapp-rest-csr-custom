@@ -17,10 +17,13 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
 
     public AuthenticationResponseDTO authenticate(AuthenticationRequestDTO dto) {
+
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(dto.username(), dto.password()));
+
         User user = (User) authentication.getPrincipal();
         String token = jwtService.generateToken(authentication.getName(), user.getRole().getName());
+
         return new AuthenticationResponseDTO(token);
     }
 }
