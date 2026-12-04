@@ -10,14 +10,9 @@ public record TemporaryPasswordIssuedEvent(
         Instant expiresAt
 ) {
 
-
     @Override
     public String toString() {
-        return "TemporaryPasswordIssuedEvent{" +
-                "recipientEmail='" + "*****" + '\'' +
-                ", username='" + username + '\'' +
-                ", temporaryPassword='" + "*****" + '\'' +
-                ", expiresAt=" + expiresAt +
-                '}';
+        return "TemporaryPasswordIssuedEvent{recipientEmail='*****', username='*****'," +
+                " temporaryPassword='*****', expiresAt=" + expiresAt + '}';
     }
 }
