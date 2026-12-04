@@ -23,4 +23,7 @@ public interface IUserService {
             throws EntityNotFoundException, EntityInvalidArgumentException;
 
     boolean isUserEmailExists(String email);
+
+    void resetPassword(UUID uuid)
+        throws EntityNotFoundException;
 }
