@@ -71,11 +71,11 @@ public class UserServiceImpl implements IUserService {
         log.info("User with uuid={} saved successfully.", user.getUuid());
 
         eventPublisher.publishEvent(new TemporaryPasswordIssuedEvent(
-                        user.getEmail(),
-                        user.getUsername(),
-                        temporaryPassword,
-                        expiresAt
-                ));
+                user.getEmail(),
+                user.getUsername(),
+                temporaryPassword,
+                expiresAt
+        ));
 
         return mapper.mapToUserReadOnlyDTO(user);
     }
@@ -124,19 +124,23 @@ public class UserServiceImpl implements IUserService {
     public void changePassword(UUID uuid, PasswordUpdateDTO dto)
             throws EntityNotFoundException, EntityInvalidArgumentException {
 
-            User user = userRepository.findByUuid(uuid)
-                    .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
+        User user = userRepository.findByUuid(uuid)
+                .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
 
-            if (!passwordEncoder.matches(dto.oldPassword(), user.getPassword())) {                 // Always "matches" -> NEVER "equals" as the password is BCrypted (one-way hashed) and there is no way to be decoded!!! SOS!
-                throw new EntityInvalidArgumentException("Password", "Old password is incorrect");   // the command -> passwordEncoder.matches(plainText, hashedText) gets the dto.oldpassword() re-hashes it using the same algorithm and compares it with the already hashed user.getPassword(). If they match, the initial password(old) is right!
-            }
+        if (!passwordEncoder.matches(dto.oldPassword(), user.getPassword())) {                 // Always "matches" -> NEVER "equals" as the password is BCrypted (one-way hashed) and there is no way to be decoded!!! SOS!
+            throw new EntityInvalidArgumentException("Password", "Old password is incorrect");   // the command -> passwordEncoder.matches(plainText, hashedText) gets the dto.oldpassword() re-hashes it using the same algorithm and compares it with the already hashed user.getPassword(). If they match, the initial password(old) is right!
+        }
 
-            user.setPassword(passwordEncoder.encode(dto.newPassword()));
-            user.setMustChangePassword(false);
-            user.setTemporaryPasswordExpiresAt(null);
+        if (dto.newPassword().equals(dto.oldPassword())) {
+            throw new EntityInvalidArgumentException("Password", "New password must be different from the old one");
+        }
 
-            userRepository.save(user);
-            log.info("Password changed successfully for user with uuid={}", uuid);
+        user.setPassword(passwordEncoder.encode(dto.newPassword()));
+        user.setMustChangePassword(false);
+        user.setTemporaryPasswordExpiresAt(null);
+
+        userRepository.save(user);
+        log.info("Password changed successfully for user with uuid={}", uuid);
     }
 
     @Override
