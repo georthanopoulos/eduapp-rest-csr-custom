@@ -1,6 +1,7 @@
 package gr.aueb.cf.eduapp.service;
 
 import gr.aueb.cf.eduapp.core.PasswordGenerator;
+import gr.aueb.cf.eduapp.core.events.PasswordChangedEvent;
 import gr.aueb.cf.eduapp.core.events.TemporaryPasswordIssuedEvent;
 import gr.aueb.cf.eduapp.core.exceptions.EntityAlreadyExistsException;
 import gr.aueb.cf.eduapp.core.exceptions.EntityInvalidArgumentException;
@@ -140,6 +141,8 @@ public class UserServiceImpl implements IUserService {
         user.setTemporaryPasswordExpiresAt(null);
 
         userRepository.save(user);
+
+        eventPublisher.publishEvent(new PasswordChangedEvent(user.getEmail(), user.getUsername()));
         log.info("Password changed successfully for user with uuid={}", uuid);
     }
 
