@@ -61,22 +61,10 @@ public class UserServiceImpl implements IUserService {
                 .orElseThrow(() -> new EntityInvalidArgumentException("Role", "Role with id=" + userInsertDTO.roleId() + " does not exist"));
         role.addUser(user);
 
-        String temporaryPassword = passwordGenerator.generateSecurePassword();
-        user.setPassword(passwordEncoder.encode(temporaryPassword));
-        user.setMustChangePassword(true);
-
-        Instant expiresAt = Instant.now().plus(temporaryPasswordValidityHours, ChronoUnit.HOURS);
-        user.setTemporaryPasswordExpiresAt(expiresAt);
+        issueTemporaryPassword(user);
 
         userRepository.save(user);
         log.info("User with uuid={} saved successfully.", user.getUuid());
-
-        eventPublisher.publishEvent(new TemporaryPasswordIssuedEvent(
-                user.getEmail(),
-                user.getUsername(),
-                temporaryPassword,
-                expiresAt
-        ));
 
         return mapper.mapToUserReadOnlyDTO(user);
     }
@@ -147,8 +135,41 @@ public class UserServiceImpl implements IUserService {
     }
 
     @Override
+    @PreAuthorize("hasAuthority('RESET_USER_PASSWORD')")
+    @Transactional(rollbackFor = EntityNotFoundException.class)
+    public void resetPassword(UUID uuid)
+            throws EntityNotFoundException {
+
+        User user = userRepository.findByUuid(uuid)
+                .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
+
+        issueTemporaryPassword(user);
+
+        userRepository.save(user);
+
+        log.info("Password reset successfully for user with uuid={}", user.getUuid());
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public boolean isUserEmailExists(String email) {
         return userRepository.existsByEmail(email);
+    }
+
+    private void issueTemporaryPassword(User user) {
+
+        String temporaryPassword = passwordGenerator.generateSecurePassword();
+        user.setPassword(passwordEncoder.encode(temporaryPassword));
+        user.setMustChangePassword(true);
+
+        Instant expiresAt = Instant.now().plus(temporaryPasswordValidityHours, ChronoUnit.HOURS);
+        user.setTemporaryPasswordExpiresAt(expiresAt);
+
+        eventPublisher.publishEvent(new TemporaryPasswordIssuedEvent(
+                user.getEmail(),
+                user.getUsername(),
+                temporaryPassword,
+                expiresAt
+        ));
     }
 }
