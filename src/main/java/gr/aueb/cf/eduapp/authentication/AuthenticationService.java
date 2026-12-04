@@ -24,6 +24,6 @@ public class AuthenticationService {
         User user = (User) authentication.getPrincipal();
         String token = jwtService.generateToken(authentication.getName(), user.getRole().getName());
 
-        return new AuthenticationResponseDTO(token, user.isMustChangePassword());
+        return new AuthenticationResponseDTO(token, user.isMustChangePassword(), user.getUuid().toString());
     }
 }
