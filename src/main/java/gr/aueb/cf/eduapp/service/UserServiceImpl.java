@@ -123,7 +123,7 @@ public class UserServiceImpl implements IUserService {
     @Transactional(rollbackFor = EntityInvalidArgumentException.class)
     public void changePassword(UUID uuid, PasswordUpdateDTO dto)
             throws EntityNotFoundException, EntityInvalidArgumentException {
-        try {
+
             User user = userRepository.findByUuid(uuid)
                     .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
 
@@ -132,12 +132,11 @@ public class UserServiceImpl implements IUserService {
             }
 
             user.setPassword(passwordEncoder.encode(dto.newPassword()));
+            user.setMustChangePassword(false);
+            user.setTemporaryPasswordExpiresAt(null);
+
             userRepository.save(user);
             log.info("Password changed successfully for user with uuid={}", uuid);
-        } catch (EntityInvalidArgumentException e) {
-            log.error("Change password failed for user with uuid={}. Old password incorrect", uuid);
-            throw e;
-        }
     }
 
     @Override
