@@ -173,4 +173,61 @@ public class UserRestController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(
+            summary = "Reset password",
+            description = "Allows someone with admin rights to reset the password of a user and create a new one."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Password reset successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid UUID format"
+                    // TODO: verify the response body format during Swagger testing, then add @Content(schema = ...)
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid or expired token",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Caller lacks RESET_USER_PASSWORD, or must change their own password first",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "User not found",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Unexpected server error",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
+            )
+    })
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PostMapping("/{uuid}/reset-password")
+    public ResponseEntity<Void> resetPassword(@PathVariable UUID uuid)
+            throws EntityNotFoundException {
+
+        userService.resetPassword(uuid);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
