@@ -25,9 +25,5 @@ public record TeacherUpdateDTO(
 
         @Valid
         @NotNull
-        UserUpdateDTO userUpdateDTO,
-
-        @Valid
-        @NotNull
         PersonalInfoUpdateDTO personalInfoUpdateDTO
 ) {}

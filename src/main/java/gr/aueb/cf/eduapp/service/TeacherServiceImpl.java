@@ -161,10 +161,9 @@ public class TeacherServiceImpl implements ITeacherService {
             }
             region.addTeacher(teacher);
         }
-        // user username and password updated TODO
-        // other features to be updated TODO
 
         teacherRepository.save(teacher);    // προαιρετικό αν είναι managed
+
         log.info("Teacher with uuid={} updated successfully", uuid);
         return mapper.mapToTeacherReadOnlyDTO(teacher);
     }
