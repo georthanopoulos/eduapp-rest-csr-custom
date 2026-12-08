@@ -1,6 +1,7 @@
 package gr.aueb.cf.eduapp.service;
 
 import gr.aueb.cf.eduapp.core.PasswordGenerator;
+import gr.aueb.cf.eduapp.core.enums.AuditAction;
 import gr.aueb.cf.eduapp.core.events.PasswordChangedEvent;
 import gr.aueb.cf.eduapp.core.events.TemporaryPasswordIssuedEvent;
 import gr.aueb.cf.eduapp.core.exceptions.EntityAlreadyExistsException;
@@ -10,8 +11,10 @@ import gr.aueb.cf.eduapp.dto.PasswordUpdateDTO;
 import gr.aueb.cf.eduapp.dto.UserInsertDTO;
 import gr.aueb.cf.eduapp.dto.UserReadOnlyDTO;
 import gr.aueb.cf.eduapp.mapper.Mapper;
+import gr.aueb.cf.eduapp.model.AuditLog;
 import gr.aueb.cf.eduapp.model.Role;
 import gr.aueb.cf.eduapp.model.User;
+import gr.aueb.cf.eduapp.repository.AuditLogRepository;
 import gr.aueb.cf.eduapp.repository.RoleRepository;
 import gr.aueb.cf.eduapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +43,7 @@ public class UserServiceImpl implements IUserService {
     private final PasswordEncoder passwordEncoder;
     private final PasswordGenerator passwordGenerator;
     private final ApplicationEventPublisher eventPublisher;
+    private final AuditLogRepository auditLogRepository;
 
     @Value("${app.security.temporary-password-validity-hours}")
     private long temporaryPasswordValidityHours;
@@ -113,6 +119,8 @@ public class UserServiceImpl implements IUserService {
     public void changePassword(UUID uuid, PasswordUpdateDTO dto)
             throws EntityNotFoundException, EntityInvalidArgumentException {
 
+        User ownUser = getAuthenticatedUser();
+
         User user = userRepository.findByUuid(uuid)
                 .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
 
@@ -129,8 +137,10 @@ public class UserServiceImpl implements IUserService {
         user.setTemporaryPasswordExpiresAt(null);
 
         userRepository.save(user);
+        auditLogRepository.save(new AuditLog(ownUser.getUuid(), AuditAction.PASSWORD_CHANGED, uuid));
 
         eventPublisher.publishEvent(new PasswordChangedEvent(user.getEmail(), user.getUsername()));
+
         log.info("Password changed successfully for user with uuid={}", uuid);
     }
 
@@ -140,12 +150,15 @@ public class UserServiceImpl implements IUserService {
     public void resetPassword(UUID uuid)
             throws EntityNotFoundException {
 
+        User actor = getAuthenticatedUser();
+
         User user = userRepository.findByUuid(uuid)
                 .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
 
         issueTemporaryPassword(user);
 
         userRepository.save(user);
+        auditLogRepository.save(new AuditLog(actor.getUuid(), AuditAction.RESET_USER_PASSWORD, uuid));
 
         log.info("Password reset successfully for user with uuid={}", user.getUuid());
     }
@@ -171,5 +184,16 @@ public class UserServiceImpl implements IUserService {
                 temporaryPassword,
                 expiresAt
         ));
+    }
+
+    private User getAuthenticatedUser() {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (!(authentication != null && authentication.getPrincipal() instanceof User user)) {
+            throw new IllegalStateException("Authenticated principal is not a User");
+        }
+
+        return user;
     }
 }
