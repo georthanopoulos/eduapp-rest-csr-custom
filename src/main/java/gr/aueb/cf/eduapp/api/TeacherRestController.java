@@ -183,12 +183,12 @@ public class TeacherRestController {
             BindingResult bindingResult)
             throws EntityAlreadyExistsException, EntityInvalidArgumentException, ValidationException, EntityNotFoundException {
 
-        teacherEditValidator.validate(teacherUpdateDTO, bindingResult);
+        teacherEditValidator.validate(uuid, teacherUpdateDTO, bindingResult);
         if (bindingResult.hasErrors()) {
             throw new ValidationException("Teacher", "Invalid teacher data", bindingResult);
         }
 
-        TeacherReadOnlyDTO teacherReadOnlyDTO = teacherService.updateTeacher(teacherUpdateDTO);
+        TeacherReadOnlyDTO teacherReadOnlyDTO = teacherService.updateTeacher(uuid, teacherUpdateDTO);
         return ResponseEntity.ok(teacherReadOnlyDTO);
     }
 

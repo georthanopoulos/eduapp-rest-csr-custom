@@ -8,36 +8,26 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
-import org.springframework.validation.Validator;
+
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class TeacherEditValidator implements Validator {
+public class TeacherEditValidator {
 
     private final ITeacherService teacherService;
 
-    @Override
-    public boolean supports(Class<?> clazz) {
-        return TeacherUpdateDTO.class == clazz;
-    }
+    public void validate(UUID uuid, TeacherUpdateDTO teacherUpdateDTO, Errors errors)
+            throws EntityNotFoundException {
 
-    @Override
-    public void validate(Object target, Errors errors) {
-        TeacherUpdateDTO teacherUpdateDTO = (TeacherUpdateDTO) target;
+        TeacherReadOnlyDTO readOnlyDTO = teacherService.getTeacherByUUIDDeletedFalse(uuid);
 
-        try {
-            TeacherReadOnlyDTO readOnlyDTO = teacherService.getTeacherByUUIDDeletedFalse(teacherUpdateDTO.uuid());
-
-            if (readOnlyDTO != null && !readOnlyDTO.vat().equals(teacherUpdateDTO.vat())) {
-                if (teacherService.isTeacherExists(teacherUpdateDTO.vat())) {
-                    log.warn("Update failed. Teacher with this vat already exists");
-                    errors.rejectValue("vat", "teacher.vat.exists", "Teacher with this vat already exists");
-                }
+        if (!readOnlyDTO.vat().equals(teacherUpdateDTO.vat())) {
+            if (teacherService.isTeacherExists(teacherUpdateDTO.vat())) {
+                log.warn("Update failed. Teacher with this vat already exists");
+                errors.rejectValue("vat", "teacher.vat.exists", "Teacher with this vat already exists");
             }
-        } catch (EntityNotFoundException e) {
-            log.warn("Update failed. Teacher with uuid={} not found", teacherUpdateDTO.uuid());
-            errors.rejectValue("uuid", "teacher.uuid.notfound", "Teacher with this uuid was not found");
         }
     }
 }

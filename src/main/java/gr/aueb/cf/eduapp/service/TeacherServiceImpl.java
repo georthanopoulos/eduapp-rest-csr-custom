@@ -131,52 +131,42 @@ public class TeacherServiceImpl implements ITeacherService {
     @Override
     @PreAuthorize("hasAuthority('EDIT_TEACHER')")
     @Transactional(rollbackFor = {EntityNotFoundException.class, EntityAlreadyExistsException.class, EntityInvalidArgumentException.class})
-    public TeacherReadOnlyDTO updateTeacher(TeacherUpdateDTO dto)
+    public TeacherReadOnlyDTO updateTeacher(UUID uuid, TeacherUpdateDTO dto)
             throws EntityNotFoundException, EntityAlreadyExistsException, EntityInvalidArgumentException {
-        try {
-            Teacher teacher = teacherRepository.findByUuid(dto.uuid())
-                    .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + dto.uuid() + " not found"));
 
-            teacher.setFirstname(dto.firstname());
-            teacher.setLastname(dto.lastname());
+        Teacher teacher = teacherRepository.findByUuid(uuid)
+                .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + uuid + " not found"));
 
-            if (!teacher.getVat().equals(dto.vat())) {
-                if (teacherRepository.findByVat(dto.vat()).isPresent()) {
-                    throw new EntityAlreadyExistsException("Teacher", "Teacher with this vat already exists");
-                }
-                teacher.setVat(dto.vat());
+        teacher.setFirstname(dto.firstname());
+        teacher.setLastname(dto.lastname());
+
+        if (!teacher.getVat().equals(dto.vat())) {
+            if (teacherRepository.findByVat(dto.vat()).isPresent()) {
+                throw new EntityAlreadyExistsException("Teacher", "Teacher with this vat already exists");
             }
-
-            if (!teacher.getPersonalInfo().getIdentityNumber().equals(dto.personalInfoUpdateDTO().identityNumber()) &&
-                    personalInfoRepository.findByIdentityNumber(dto.personalInfoUpdateDTO().identityNumber()).isPresent()) {
-                throw new EntityAlreadyExistsException("Teacher", "Teacher with this identity number already exists");
-            }
-
-            if (!Objects.equals(dto.regionId(), teacher.getRegion().getId())) {
-                Region region = regionRepository.findById(dto.regionId())
-                        .orElseThrow(() -> new EntityInvalidArgumentException("Region", "Region id=" + dto.regionId() + " invalid"));
-                Region oldRegion = teacher.getRegion();
-                if (oldRegion != null) {
-                    oldRegion.removeTeacher(teacher);
-                }
-                region.addTeacher(teacher);
-            }
-            // user username and password updated TODO
-            // other features to be updated TODO
-
-            teacherRepository.save(teacher);    // προαιρετικό αν είναι managed
-            log.info("Teacher with uuid={} updated successfully", dto.uuid());
-            return mapper.mapToTeacherReadOnlyDTO(teacher);
-        } catch (EntityNotFoundException e) {
-            log.error("Update failed for teacher with uuid={}. Teacher not found", dto.uuid(), e);
-            throw e;
-        } catch (EntityAlreadyExistsException e) {
-            log.error("Update failed for teacher with uuid={}. Teacher already exists", dto.uuid(), e);
-            throw e;
-        } catch (EntityInvalidArgumentException e) {
-            log.error("Update failed for teacher with uuid={}. Region id={} invalid", dto.uuid(), dto.regionId(), e);
-            throw e;
+            teacher.setVat(dto.vat());
         }
+
+        if (!teacher.getPersonalInfo().getIdentityNumber().equals(dto.personalInfoUpdateDTO().identityNumber()) &&
+                personalInfoRepository.findByIdentityNumber(dto.personalInfoUpdateDTO().identityNumber()).isPresent()) {
+            throw new EntityAlreadyExistsException("Teacher", "Teacher with this identity number already exists");
+        }
+
+        if (!Objects.equals(dto.regionId(), teacher.getRegion().getId())) {
+            Region region = regionRepository.findById(dto.regionId())
+                    .orElseThrow(() -> new EntityInvalidArgumentException("Region", "Region id=" + dto.regionId() + " invalid"));
+            Region oldRegion = teacher.getRegion();
+            if (oldRegion != null) {
+                oldRegion.removeTeacher(teacher);
+            }
+            region.addTeacher(teacher);
+        }
+        // user username and password updated TODO
+        // other features to be updated TODO
+
+        teacherRepository.save(teacher);    // προαιρετικό αν είναι managed
+        log.info("Teacher with uuid={} updated successfully", uuid);
+        return mapper.mapToTeacherReadOnlyDTO(teacher);
     }
 
     @Override

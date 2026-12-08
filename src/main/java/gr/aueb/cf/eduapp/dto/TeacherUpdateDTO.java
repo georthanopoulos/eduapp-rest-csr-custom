@@ -6,12 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-import java.util.UUID;
-
 public record TeacherUpdateDTO(
-
-        @NotNull
-        UUID uuid,
 
         @NotNull
         @Size(min = 2)
@@ -35,6 +30,4 @@ public record TeacherUpdateDTO(
         @Valid
         @NotNull
         PersonalInfoUpdateDTO personalInfoUpdateDTO
-) {
-
-}
+) {}
