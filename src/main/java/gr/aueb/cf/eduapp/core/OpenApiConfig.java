@@ -35,12 +35,12 @@ public class OpenApiConfig {
                         .title("EduApp API")
                         .version("1.0.0")
                         .description("""
-                                REST API for managing the Coding Factory educational programs registry.
-                                Provides endpoints for managing teachers, users, and organizational data.
+                                        REST API for managing the Coding Factory educational programs registry.
+                                        Provides endpoints for managing teachers, users, and organizational data.
                                 
-                                Authentication is done via JWT Bearer tokens.
-                                Obtain a token from /api/auth/authenticate before using secured endpoints.
-                        """)
+                                        Authentication is done via JWT Bearer tokens.
+                                        Obtain a token from /api/v1/auth/authenticate before using secured endpoints.
+                                """)
                         .contact(new Contact()
                                 .name("Coding Factory @ AUEB")
                                 .email("codingfactory@aueb.gr")
@@ -59,15 +59,10 @@ public class OpenApiConfig {
         return (operation, handlerMethod) -> {
 
             // Με το || το endpoint θεωρείται secured αν το annotation
-            // -@SecurityRequirement(name = "bearerAuth")- υπάρχει είτε στη method είτε στην κλάση
+            // -@SecurityRequirement(name = "Bearer Authentication")- υπάρχει είτε στη method είτε στην κλάση
             boolean isSecured = handlerMethod.hasMethodAnnotation(SecurityRequirement.class)
                     || handlerMethod.getBeanType().isAnnotationPresent(SecurityRequirement.class);
 
-//            if (isSecured) {
-//                operation.getResponses()
-//                        .addApiResponse("401", new ApiResponse().description("Unauthorized - JWT token is missing or invalid"))
-//                        .addApiResponse("403", new ApiResponse().description("Forbidden - You don't have permission to access this resource"));
-//            }
             if (isSecured) {
                 var responses = operation.getResponses();
                 responses.putIfAbsent("401", new ApiResponse().description("Unauthorized - JWT token is missing or invalid"));
