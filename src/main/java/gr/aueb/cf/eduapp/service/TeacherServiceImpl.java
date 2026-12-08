@@ -137,14 +137,10 @@ public class TeacherServiceImpl implements ITeacherService {
         Teacher teacher = teacherRepository.findByUuid(uuid)
                 .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + uuid + " not found"));
 
-        teacher.setFirstname(dto.firstname());
-        teacher.setLastname(dto.lastname());
-
         if (!teacher.getVat().equals(dto.vat())) {
             if (teacherRepository.findByVat(dto.vat()).isPresent()) {
                 throw new EntityAlreadyExistsException("Teacher", "Teacher with this vat already exists");
             }
-            teacher.setVat(dto.vat());
         }
 
         if (!teacher.getPersonalInfo().getIdentityNumber().equals(dto.personalInfoUpdateDTO().identityNumber()) &&
@@ -152,17 +148,24 @@ public class TeacherServiceImpl implements ITeacherService {
             throw new EntityAlreadyExistsException("Teacher", "Teacher with this identity number already exists");
         }
 
-        if (!Objects.equals(dto.regionId(), teacher.getRegion().getId())) {
+        mapper.updateTeacherFromDTO(teacher, dto);
+
+        Long currentRegionId = teacher.getRegion() != null ? teacher.getRegion().getId() : null;
+
+        if (!Objects.equals(dto.regionId(), currentRegionId)) {
+
             Region region = regionRepository.findById(dto.regionId())
                     .orElseThrow(() -> new EntityInvalidArgumentException("Region", "Region id=" + dto.regionId() + " invalid"));
+
             Region oldRegion = teacher.getRegion();
+
             if (oldRegion != null) {
                 oldRegion.removeTeacher(teacher);
             }
             region.addTeacher(teacher);
         }
 
-        teacherRepository.save(teacher);    // προαιρετικό αν είναι managed
+        teacherRepository.save(teacher);
 
         log.info("Teacher with uuid={} updated successfully", uuid);
         return mapper.mapToTeacherReadOnlyDTO(teacher);

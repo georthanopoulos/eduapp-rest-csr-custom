@@ -1,8 +1,10 @@
 package gr.aueb.cf.eduapp.mapper;
 
 import gr.aueb.cf.eduapp.dto.PersonalInfoInsertDTO;
+import gr.aueb.cf.eduapp.dto.PersonalInfoUpdateDTO;
 import gr.aueb.cf.eduapp.dto.TeacherInsertDTO;
 import gr.aueb.cf.eduapp.dto.TeacherReadOnlyDTO;
+import gr.aueb.cf.eduapp.dto.TeacherUpdateDTO;
 import gr.aueb.cf.eduapp.dto.TeacherUserInsertDTO;
 import gr.aueb.cf.eduapp.dto.UserInsertDTO;
 import gr.aueb.cf.eduapp.dto.UserReadOnlyDTO;
@@ -32,6 +34,7 @@ public class Mapper {
     }
 
     public Teacher mapToTeacherEntity(TeacherInsertDTO dto) {
+
         Teacher teacher = new Teacher();
         teacher.setFirstname(dto.firstname());
         teacher.setLastname(dto.lastname());
@@ -52,9 +55,23 @@ public class Mapper {
         personalInfo.setPlaceOfBirth(personalInfoDTO.placeOfBirth());
         personalInfo.setMunicipalityOfRegistration(personalInfoDTO
                 .municipalityOfRegistration());
-        teacher.setPersonalInfo(personalInfo);  // Set PersonalInfo entity to Teacher
+        teacher.setPersonalInfo(personalInfo);         // Set PersonalInfo entity to Teacher
 
         return teacher;
+    }
+
+    public void updateTeacherFromDTO(Teacher teacher, TeacherUpdateDTO dto) {
+
+        teacher.setFirstname(dto.firstname());
+        teacher.setLastname(dto.lastname());
+        teacher.setVat(dto.vat());
+
+        PersonalInfo personalInfo = teacher.getPersonalInfo();
+        PersonalInfoUpdateDTO personalInfoUpdateDTO = dto.personalInfoUpdateDTO();
+
+        personalInfo.setIdentityNumber(personalInfoUpdateDTO.identityNumber());
+        personalInfo.setPlaceOfBirth(personalInfoUpdateDTO.placeOfBirth());
+        personalInfo.setMunicipalityOfRegistration(personalInfoUpdateDTO.municipalityOfRegistration());
     }
 
 }
