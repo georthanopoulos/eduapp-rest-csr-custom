@@ -256,8 +256,7 @@ public class TeacherServiceImpl implements ITeacherService {
             teacherRepository.save(teacher);
             log.info("Attachment for teacher with uuid={} saved", uuid);
         } catch (IOException | HttpServerErrorException e) {
-            log.error("Error saving attachment for teacher with uuid={}", uuid, e);
-            throw new FileUploadException("TeacherAmka", "Error saving attachment for teacher with uuid=" + uuid);
+            throw new FileUploadException("TeacherAmka", "Error saving attachment for teacher with uuid=" + uuid, e);
         }
     }
 

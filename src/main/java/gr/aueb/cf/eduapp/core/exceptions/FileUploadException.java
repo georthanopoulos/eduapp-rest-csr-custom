@@ -6,4 +6,8 @@ public class FileUploadException extends AppGenericException {
     public FileUploadException(String code, String message) {
         super(code + DEFAULT_CODE, message);
     }
+
+    public FileUploadException(String code, String message, Throwable cause) {
+        super(code + DEFAULT_CODE, message, cause);
+    }
 }
