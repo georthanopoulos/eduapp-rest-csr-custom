@@ -47,6 +47,7 @@ public class TeacherServiceImpl implements ITeacherService {
     private final PersonalInfoRepository personalInfoRepository;
     private final Mapper mapper;
     private final PasswordEncoder passwordEncoder;
+    private static final Tika TIKA = new Tika();                // detects the real file type from its content, not from the filename or Content-Type
 
     @Value("${file.upload.dir}")
     private String uploadDir;
@@ -223,9 +224,7 @@ public class TeacherServiceImpl implements ITeacherService {
             PersonalInfo personalInfo = teacher.getPersonalInfo();
 
             String originalFilename = amkaFile.getOriginalFilename();
-
-            Tika tika = new Tika();        // detects the real file type from its content, not from the filename or Content-Type
-            String contentType = tika.detect(amkaFile.getBytes());
+            String contentType = TIKA.detect(amkaFile.getBytes());
 
             AllowedFileType allowedFileType = AllowedFileType.getByContentType(contentType)
                     .orElseThrow(() -> new InvalidFileException("TeacherAmka", "The file type is not supported. " +
