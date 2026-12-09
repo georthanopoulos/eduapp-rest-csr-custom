@@ -79,32 +79,24 @@ public class UserServiceImpl implements IUserService {
     @PreAuthorize("hasAuthority('VIEW_USER')")
     @Transactional(readOnly = true)
     public UserReadOnlyDTO getUserByUUID(UUID uuid) throws EntityNotFoundException {
-        try {
-            User user = userRepository.findByUuid(uuid)
-                    .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
 
-            log.debug("User with uuid={} found successfully", uuid);
-            return mapper.mapToUserReadOnlyDTO(user);
-        } catch (EntityNotFoundException e) {
-            log.error("Get failed. User with uuid={} not found", uuid);
-            throw e;
-        }
+        User user = userRepository.findByUuid(uuid)
+                .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
+
+        log.debug("User with uuid={} found successfully", uuid);
+        return mapper.mapToUserReadOnlyDTO(user);
     }
 
     @Override
     @PreAuthorize("hasAuthority('VIEW_USER')")
     @Transactional(readOnly = true)
     public UserReadOnlyDTO getUserByUUIDDeletedFalse(UUID uuid) throws EntityNotFoundException {
-        try {
-            User user = userRepository.findByUuidAndDeletedFalse(uuid)
-                    .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
 
-            log.debug("Active user with uuid={} found successfully", uuid);
-            return mapper.mapToUserReadOnlyDTO(user);
-        } catch (EntityNotFoundException e) {
-            log.error("Get failed. Active user with uuid={} not found", uuid);
-            throw e;
-        }
+        User user = userRepository.findByUuidAndDeletedFalse(uuid)
+                .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
+
+        log.debug("Active user with uuid={} found successfully", uuid);
+        return mapper.mapToUserReadOnlyDTO(user);
     }
 
     @Override
