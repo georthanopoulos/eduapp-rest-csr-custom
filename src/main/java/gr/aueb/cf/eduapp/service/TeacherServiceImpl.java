@@ -175,38 +175,27 @@ public class TeacherServiceImpl implements ITeacherService {
     @PreAuthorize("hasAuthority('DELETE_TEACHER')")
     @Transactional(rollbackFor = EntityNotFoundException.class)
     public TeacherReadOnlyDTO deleteTeacherByUUID(UUID uuid) throws EntityNotFoundException {
-        try {
-            Teacher teacher = teacherRepository.findByUuidAndDeletedFalse(uuid)
-                    .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + uuid + " not found"));
 
-            teacher.softDelete();
-            teacher.getPersonalInfo().softDelete();
-            teacher.getUser().softDelete();
-            // No save needed if Teacher is managed
-//            teacherRepository.save(teacher);
-            log.info("Teacher with uuid={} deleted successfully", uuid);
-            return mapper.mapToTeacherReadOnlyDTO(teacher);
-        } catch (EntityNotFoundException e) {
-            log.error("Update failed for teacher with uuid={}. Teacher not found", uuid, e);
+        Teacher teacher = teacherRepository.findByUuidAndDeletedFalse(uuid)
+                .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + uuid + " not found"));
 
-            // Automatic rollback due to @Transactional annotation
-            throw e;
-        }
+        teacher.softDelete();
+        teacher.getPersonalInfo().softDelete();
+        teacher.getUser().softDelete();
+
+        log.info("Teacher with uuid={} deleted successfully", uuid);
+        return mapper.mapToTeacherReadOnlyDTO(teacher);
     }
 
     @Override
     @PreAuthorize("hasAuthority('VIEW_TEACHER') or (hasAuthority('VIEW_ONLY_TEACHER') and @securityService.isOwnTeacherProfile(#uuid, authentication))")
     @Transactional(readOnly = true)
     public TeacherReadOnlyDTO getTeacherByUUIDDeletedFalse(UUID uuid) throws EntityNotFoundException {
-        try {
-            Teacher teacher = teacherRepository.findByUuidAndDeletedFalse(uuid)
-                    .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + uuid + " not found"));
-            log.debug("Get non-deleted teacher by uuid={} returned successfully", uuid);
-            return mapper.mapToTeacherReadOnlyDTO(teacher);
-        } catch (EntityNotFoundException e) {
-            log.error("Get teacher by uuid={} failed", uuid, e);
-            throw e;
-        }
+
+        Teacher teacher = teacherRepository.findByUuidAndDeletedFalse(uuid)
+                .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + uuid + " not found"));
+        log.debug("Get non-deleted teacher by uuid={} returned successfully", uuid);
+        return mapper.mapToTeacherReadOnlyDTO(teacher);
     }
 
     @Override
@@ -266,49 +255,41 @@ public class TeacherServiceImpl implements ITeacherService {
             personalInfo.addAmkaFile(attachment);
             teacherRepository.save(teacher);
             log.info("Attachment for teacher with uuid={} saved", uuid);
-        } catch (EntityNotFoundException e) {
-            log.error("Teacher with uuid={} not found", uuid, e);
-            throw e;
         } catch (IOException | HttpServerErrorException e) {
             log.error("Error saving attachment for teacher with uuid={}", uuid, e);
             throw new FileUploadException("TeacherAmka", "Error saving attachment for teacher with uuid=" + uuid);
         }
     }
 
-
     @Override
     @PreAuthorize("hasAuthority('VIEW_TEACHERS')")
     @Transactional(readOnly = true)
     public Page<TeacherReadOnlyDTO> getTeachersPaginatedFiltered(Pageable pageable, TeacherFilters filters)
             throws EntityNotFoundException {
-        try {
-            if (filters.getUuid() != null) {
-                Teacher teacher = teacherRepository.findByUuid(filters.getUuid())
-                        .orElseThrow(() -> new EntityNotFoundException("Teacher", "uuid=" + filters.getUuid() + " not found"));
-                return singleResultPage(teacher, pageable);
-            }
 
-            if (filters.getVat() != null) {
-                Teacher teacher = teacherRepository.findByVat(filters.getVat())
-                        .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with this vat was not found"));
-                return singleResultPage(teacher, pageable);
-            }
-
-            if (filters.getAmka() != null) {
-                Teacher teacher = teacherRepository.findByPersonalInfo_Amka(filters.getAmka())
-                        .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with this amka was not found"));
-                return singleResultPage(teacher, pageable);
-            }
-
-            var filtered = teacherRepository.findAll(TeacherSpecification.build(filters), pageable);
-
-            log.debug("Filtered and paginated teachers were returned successfully with page={} and size={}", pageable.getPageNumber(),
-                    pageable.getPageSize());
-            return filtered.map(mapper::mapToTeacherReadOnlyDTO);
-        } catch (EntityNotFoundException e) {
-            log.error("Filtered and paginated teachers were not found", e);
-            throw e;
+        if (filters.getUuid() != null) {
+            Teacher teacher = teacherRepository.findByUuid(filters.getUuid())
+                    .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + filters.getUuid() + " not found"));
+            return singleResultPage(teacher, pageable);
         }
+
+        if (filters.getVat() != null) {
+            Teacher teacher = teacherRepository.findByVat(filters.getVat())
+                    .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with this vat was not found"));
+            return singleResultPage(teacher, pageable);
+        }
+
+        if (filters.getAmka() != null) {
+            Teacher teacher = teacherRepository.findByPersonalInfo_Amka(filters.getAmka())
+                    .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with this amka was not found"));
+            return singleResultPage(teacher, pageable);
+        }
+
+        var filtered = teacherRepository.findAll(TeacherSpecification.build(filters), pageable);
+
+        log.debug("Filtered and paginated teachers were returned successfully with page={} and size={}", pageable.getPageNumber(),
+                pageable.getPageSize());
+        return filtered.map(mapper::mapToTeacherReadOnlyDTO);
     }
 
     private Page<TeacherReadOnlyDTO> singleResultPage(Teacher teacher, Pageable pageable) {
