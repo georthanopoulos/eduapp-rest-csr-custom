@@ -104,7 +104,6 @@ public class ErrorHandler extends ResponseEntityExceptionHandler {
                 .body(new ErrorResponseDTO("SERVER_CONFIGURATION_ERROR", "A server configuration error occurred."));
     }
 
-
     // Generic fallback
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> handleGenericException(Exception e) {
@@ -132,7 +131,6 @@ public class ErrorHandler extends ResponseEntityExceptionHandler {
                 .status(HttpStatus.UNAUTHORIZED)            // 401 Unauthorized
                 .body(new ErrorResponseDTO(errorCode, e.getMessage()));
     }
-
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponseDTO> handleAccessDeniedException(AccessDeniedException e) {
