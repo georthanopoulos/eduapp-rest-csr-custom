@@ -22,9 +22,6 @@ public interface TeacherRepository extends JpaRepository<Teacher, Long>,
     Optional<Teacher> findByVat(String vat);
     Optional<Teacher> findByPersonalInfo_Amka(String amka);
 
-    @EntityGraph(attributePaths = {"personalInfo", "region"})
-    Page<Teacher> findAllByDeletedFalse(Pageable pageable);
-
     Optional<Teacher> findByUuidAndDeletedFalse(UUID uuid);
 
     boolean existsByUuidAndUser_Uuid(UUID teacherUuid, UUID userUuid);
