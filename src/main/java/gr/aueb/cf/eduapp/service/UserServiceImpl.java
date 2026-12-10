@@ -53,7 +53,7 @@ public class UserServiceImpl implements IUserService {
     public UserReadOnlyDTO saveUser(UserInsertDTO userInsertDTO)
             throws EntityAlreadyExistsException, EntityInvalidArgumentException {
 
-        if (userRepository.findByUsername(userInsertDTO.username()).isPresent()) {
+        if (userRepository.existsByUsername(userInsertDTO.username())) {
             throw new EntityAlreadyExistsException("User", "User with this username already exists");
         }
 
@@ -102,7 +102,7 @@ public class UserServiceImpl implements IUserService {
     @Override
     @Transactional(readOnly = true)
     public boolean existsByUsername(String username) {
-        return userRepository.findByUsername(username).isPresent();
+        return userRepository.existsByUsername(username);
     }
 
     @Override

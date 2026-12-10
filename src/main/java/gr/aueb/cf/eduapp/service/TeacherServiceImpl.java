@@ -57,14 +57,14 @@ public class TeacherServiceImpl implements ITeacherService {
     public TeacherReadOnlyDTO saveTeacher(TeacherInsertDTO dto)
             throws EntityAlreadyExistsException, EntityInvalidArgumentException, ServerConfigurationException {
 
-        if (dto.vat() != null && teacherRepository.findByVat(dto.vat()).isPresent()) {
+        if (dto.vat() != null && teacherRepository.existsByVat(dto.vat())) {
             throw new EntityAlreadyExistsException("Teacher", "Teacher with this vat already exists");
         }
-        if (personalInfoRepository.findByAmka(dto.personalInfoInsertDTO().amka()).isPresent()) {
+        if (personalInfoRepository.existsByAmka(dto.personalInfoInsertDTO().amka())) {
             throw new EntityAlreadyExistsException("AMKA", "User with this AMKA already exists");
         }
 
-        if (userRepository.findByUsername(dto.teacherUserInsertDTO().username()).isPresent()) {
+        if (userRepository.existsByUsername(dto.teacherUserInsertDTO().username())) {
             throw new EntityAlreadyExistsException("Username", "User with this username already exists");
         }
 
@@ -72,7 +72,7 @@ public class TeacherServiceImpl implements ITeacherService {
             throw new EntityAlreadyExistsException("Email", "User with this email already exists");
         }
 
-        if (personalInfoRepository.findByIdentityNumber(dto.personalInfoInsertDTO().identityNumber()).isPresent()) {
+        if (personalInfoRepository.existsByIdentityNumber(dto.personalInfoInsertDTO().identityNumber())) {
             throw new EntityAlreadyExistsException("IdentityNumber", "User with this identity number already exists");
         }
 
@@ -100,19 +100,19 @@ public class TeacherServiceImpl implements ITeacherService {
     @Override
     @Transactional(readOnly = true)
     public boolean existsByVat(String vat) {
-        return teacherRepository.findByVat(vat).isPresent();
+        return teacherRepository.existsByVat(vat);
     }
 
     @Override
     @Transactional(readOnly = true)
     public boolean existsByAmka(String amka) {
-        return personalInfoRepository.findByAmka(amka).isPresent();
+        return personalInfoRepository.existsByAmka(amka);
     }
 
     @Override
     @Transactional(readOnly = true)
     public boolean existsByIdentityNumber(String identityNumber) {
-        return personalInfoRepository.findByIdentityNumber(identityNumber).isPresent();
+        return personalInfoRepository.existsByIdentityNumber(identityNumber);
     }
 
     @Override
@@ -125,13 +125,13 @@ public class TeacherServiceImpl implements ITeacherService {
                 .orElseThrow(() -> new EntityNotFoundException("Teacher", "Teacher with uuid=" + uuid + " not found"));
 
         if (!teacher.getVat().equals(dto.vat())) {
-            if (teacherRepository.findByVat(dto.vat()).isPresent()) {
+            if (teacherRepository.existsByVat(dto.vat())) {
                 throw new EntityAlreadyExistsException("Teacher", "Teacher with this vat already exists");
             }
         }
 
         if (!teacher.getPersonalInfo().getIdentityNumber().equals(dto.personalInfoUpdateDTO().identityNumber()) &&
-                personalInfoRepository.findByIdentityNumber(dto.personalInfoUpdateDTO().identityNumber()).isPresent()) {
+                personalInfoRepository.existsByIdentityNumber(dto.personalInfoUpdateDTO().identityNumber())) {
             throw new EntityAlreadyExistsException("Teacher", "Teacher with this identity number already exists");
         }
 
