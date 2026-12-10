@@ -95,38 +95,20 @@ public class TeacherServiceImpl implements ITeacherService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isTeacherExists(String vat) {
+    public boolean existsByVat(String vat) {
         return teacherRepository.findByVat(vat).isPresent();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isAmkaExists(String amka) {
+    public boolean existsByAmka(String amka) {
         return personalInfoRepository.findByAmka(amka).isPresent();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isIdentityNumberExists(String identityNumber) {
+    public boolean existsByIdentityNumber(String identityNumber) {
         return personalInfoRepository.findByIdentityNumber(identityNumber).isPresent();
-    }
-
-    @Override
-    @PreAuthorize("hasAuthority('VIEW_TEACHERS')")
-    @Transactional(readOnly = true)
-    public Page<TeacherReadOnlyDTO> getPaginatedTeachers(Pageable pageable) {
-        Page<Teacher> teachersPage = teacherRepository.findAll(pageable);
-        log.debug("Get paginated returned successfully page={} and size={}", teachersPage.getNumber(), teachersPage.getSize());
-        return teachersPage.map(mapper::mapToTeacherReadOnlyDTO);
-    }
-
-    @Override
-    @PreAuthorize("hasAuthority('VIEW_TEACHERS')")
-    @Transactional(readOnly = true)
-    public Page<TeacherReadOnlyDTO> getPaginatedTeachersDeletedFalse(Pageable pageable) {
-        Page<Teacher> teachersPage = teacherRepository.findAllByDeletedFalse(pageable);
-        log.debug("Get paginated not deleted returned successfully page={} and size={}", teachersPage.getNumber(), teachersPage.getSize());
-        return teachersPage.map(mapper::mapToTeacherReadOnlyDTO);
     }
 
     @Override

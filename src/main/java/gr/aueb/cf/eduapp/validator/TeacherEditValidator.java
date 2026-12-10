@@ -24,7 +24,7 @@ public class TeacherEditValidator {
         TeacherReadOnlyDTO readOnlyDTO = teacherService.getTeacherByUUIDDeletedFalse(uuid);
 
         if (!readOnlyDTO.vat().equals(teacherUpdateDTO.vat())) {
-            if (teacherService.isTeacherExists(teacherUpdateDTO.vat())) {
+            if (teacherService.existsByVat(teacherUpdateDTO.vat())) {
                 log.warn("Update failed. Teacher with this vat already exists");
                 errors.rejectValue("vat", "teacher.vat.exists", "Teacher with this vat already exists");
             }

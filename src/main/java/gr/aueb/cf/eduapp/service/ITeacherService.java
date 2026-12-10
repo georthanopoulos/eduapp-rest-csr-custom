@@ -25,16 +25,12 @@ public interface ITeacherService {
 
     TeacherReadOnlyDTO getTeacherByUUIDDeletedFalse(UUID uuid) throws EntityNotFoundException;
 
-    Page<TeacherReadOnlyDTO> getPaginatedTeachers(Pageable pageable);
-
-    Page<TeacherReadOnlyDTO> getPaginatedTeachersDeletedFalse(Pageable pageable);
-
     Page<TeacherReadOnlyDTO> getTeachersPaginatedFiltered(Pageable pageable, TeacherFilters filters)
             throws EntityNotFoundException;
 
-    boolean isTeacherExists(String vat);
+    boolean existsByVat(String vat);
 
-    boolean isAmkaExists(String amka);
+    boolean existsByAmka(String amka);
 
-    boolean isIdentityNumberExists(String identityNumber);
+    boolean existsByIdentityNumber(String identityNumber);
 }

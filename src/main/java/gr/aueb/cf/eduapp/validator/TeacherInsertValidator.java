@@ -26,31 +26,31 @@ public class TeacherInsertValidator implements Validator {
     public void validate(Object target, Errors errors) {
         TeacherInsertDTO teacherInsertDTO = (TeacherInsertDTO) target;
 
-        if (teacherInsertDTO.vat() != null && teacherService.isTeacherExists(teacherInsertDTO.vat())) {
+        if (teacherInsertDTO.vat() != null && teacherService.existsByVat(teacherInsertDTO.vat())) {
             log.warn("Save failed. Teacher with this vat already exists");
             errors.rejectValue("vat", "teacher.vat.exists", "Teacher with this vat already exists");
         }
 
         if (teacherInsertDTO.personalInfoInsertDTO() != null && teacherInsertDTO.personalInfoInsertDTO().amka() != null &&
-                teacherService.isAmkaExists(teacherInsertDTO.personalInfoInsertDTO().amka())) {
+                teacherService.existsByAmka(teacherInsertDTO.personalInfoInsertDTO().amka())) {
             log.warn("Save failed. Teacher with this amka already exists");
             errors.rejectValue("personalInfoInsertDTO.amka", "teacher.amka.exists", "Teacher with this amka already exists");
         }
 
         if (teacherInsertDTO.personalInfoInsertDTO() != null && teacherInsertDTO.personalInfoInsertDTO().identityNumber() != null &&
-                teacherService.isIdentityNumberExists(teacherInsertDTO.personalInfoInsertDTO().identityNumber())) {
+                teacherService.existsByIdentityNumber(teacherInsertDTO.personalInfoInsertDTO().identityNumber())) {
             log.warn("Save failed. Teacher with this identity number already exists");
             errors.rejectValue("personalInfoInsertDTO.identityNumber", "teacher.identityNumber.exists", "Teacher with this identity number already exists");
         }
 
         if (teacherInsertDTO.teacherUserInsertDTO() != null && teacherInsertDTO.teacherUserInsertDTO().username() != null &&
-                userService.isUserExists(teacherInsertDTO.teacherUserInsertDTO().username())) {
+                userService.existsByUsername(teacherInsertDTO.teacherUserInsertDTO().username())) {
             log.warn("Save failed. Teacher with this username already exists");
             errors.rejectValue("teacherUserInsertDTO.username", "teacher.username.exists", "Teacher with this username already exists");
         }
 
         if (teacherInsertDTO.teacherUserInsertDTO() != null && teacherInsertDTO.teacherUserInsertDTO().email() != null &&
-                userService.isUserEmailExists(teacherInsertDTO.teacherUserInsertDTO().email())) {
+                userService.existsByEmail(teacherInsertDTO.teacherUserInsertDTO().email())) {
             log.warn("Save failed. Teacher with this email already exists");
             errors.rejectValue("teacherUserInsertDTO.email", "teacher.email.exists", "Teacher with this email already exists");
         }

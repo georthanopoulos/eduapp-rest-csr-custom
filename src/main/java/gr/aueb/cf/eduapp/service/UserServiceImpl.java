@@ -101,7 +101,7 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isUserExists(String username) {
+    public boolean existsByUsername(String username) {
         return userRepository.findByUsername(username).isPresent();
     }
 
@@ -157,7 +157,7 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isUserEmailExists(String email) {
+    public boolean existsByEmail(String email) {
         return userRepository.existsByEmail(email);
     }
 

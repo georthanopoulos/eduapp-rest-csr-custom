@@ -25,7 +25,7 @@ public class UserInsertValidator implements Validator {
     public void validate(Object target, Errors errors) {
         UserInsertDTO userInsertDTO = (UserInsertDTO) target;
 
-        if (userService.isUserExists(userInsertDTO.username())) {
+        if (userService.existsByUsername(userInsertDTO.username())) {
             log.warn("Save failed. User with username={} already exists", userInsertDTO.username());
             errors.rejectValue(
                     "username",
