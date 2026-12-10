@@ -45,8 +45,8 @@ public class TeacherRestController {
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = TeacherReadOnlyDTO.class))
             ),
             @ApiResponse(
-                    responseCode = "400", description = "Validation error",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ValidationErrorResponseDTO.class))
+                    responseCode = "400", description = "Validation error, or invalid argument (e.g. unknown region)",
+                    content = @Content(mediaType = "application/json", schema = @Schema(oneOf = {ValidationErrorResponseDTO.class, ErrorResponseDTO.class}))
             ),
             @ApiResponse(
                     responseCode = "409", description = "Teacher already exists",
@@ -153,19 +153,8 @@ public class TeacherRestController {
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = TeacherReadOnlyDTO.class))
             ),
             @ApiResponse(
-                    responseCode = "409", description = "Teacher already exists",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
-            ),
-            @ApiResponse(responseCode = "404", description = "Teacher not found",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
-            ),
-            @ApiResponse(
-                    responseCode = "500", description = "Internal Server Error",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
-            ),
-            @ApiResponse(
-                    responseCode = "400", description = "Validation error",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ValidationErrorResponseDTO.class))
+                    responseCode = "400", description = "Validation error, or invalid argument (e.g. unknown region)",
+                    content = @Content(mediaType = "application/json", schema = @Schema(oneOf = {ValidationErrorResponseDTO.class, ErrorResponseDTO.class}))
             ),
             @ApiResponse(
                     responseCode = "401", description = "Not Authenticated",
@@ -173,6 +162,18 @@ public class TeacherRestController {
             ),
             @ApiResponse(
                     responseCode = "403", description = "Access Denied",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
+            ),
+
+            @ApiResponse(responseCode = "404", description = "Teacher not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "409", description = "Teacher already exists",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
+            ),
+            @ApiResponse(
+                    responseCode = "500", description = "Internal Server Error",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
             )
     })
