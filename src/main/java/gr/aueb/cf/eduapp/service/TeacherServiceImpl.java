@@ -68,6 +68,10 @@ public class TeacherServiceImpl implements ITeacherService {
             throw new EntityAlreadyExistsException("Username", "User with this username already exists");
         }
 
+        if (userRepository.existsByEmail(dto.teacherUserInsertDTO().email())) {
+            throw new EntityAlreadyExistsException("Email", "User with this email already exists");
+        }
+
         if (personalInfoRepository.findByIdentityNumber(dto.personalInfoInsertDTO().identityNumber()).isPresent()) {
             throw new EntityAlreadyExistsException("IdentityNumber", "User with this identity number already exists");
         }
