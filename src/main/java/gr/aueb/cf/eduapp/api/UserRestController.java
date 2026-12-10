@@ -46,10 +46,26 @@ public class UserRestController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Validation error",
+                    description = "Validation error or InvalidArgument (e.g. unknown role)",
                     content = @Content(
                             mediaType = "application/json",
-                            schema = @Schema(implementation = ValidationErrorResponseDTO.class)
+                            schema = @Schema(oneOf = {ValidationErrorResponseDTO.class, ErrorResponseDTO.class})
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Not Authenticated",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Access Denied",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
                     )
             ),
             @ApiResponse(
@@ -69,6 +85,7 @@ public class UserRestController {
                     )
             )
     })
+    @SecurityRequirement(name = "Bearer Authentication")
     @PostMapping
     public ResponseEntity<UserReadOnlyDTO> registerUser(@Valid @RequestBody UserInsertDTO userInsertDTO,
                                                         BindingResult bindingResult)
