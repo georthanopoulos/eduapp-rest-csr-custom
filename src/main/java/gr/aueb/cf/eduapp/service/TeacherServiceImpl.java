@@ -2,14 +2,28 @@ package gr.aueb.cf.eduapp.service;
 
 import gr.aueb.cf.eduapp.core.enums.AllowedFileType;
 import gr.aueb.cf.eduapp.core.enums.RoleName;
-import gr.aueb.cf.eduapp.core.exceptions.*;
+import gr.aueb.cf.eduapp.core.exceptions.EntityAlreadyExistsException;
+import gr.aueb.cf.eduapp.core.exceptions.EntityInvalidArgumentException;
+import gr.aueb.cf.eduapp.core.exceptions.EntityNotFoundException;
+import gr.aueb.cf.eduapp.core.exceptions.FileUploadException;
+import gr.aueb.cf.eduapp.core.exceptions.InvalidFileException;
+import gr.aueb.cf.eduapp.core.exceptions.ServerConfigurationException;
 import gr.aueb.cf.eduapp.core.filters.TeacherFilters;
 import gr.aueb.cf.eduapp.dto.TeacherInsertDTO;
 import gr.aueb.cf.eduapp.dto.TeacherReadOnlyDTO;
 import gr.aueb.cf.eduapp.dto.TeacherUpdateDTO;
 import gr.aueb.cf.eduapp.mapper.Mapper;
-import gr.aueb.cf.eduapp.model.*;
-import gr.aueb.cf.eduapp.repository.*;
+import gr.aueb.cf.eduapp.model.Attachment;
+import gr.aueb.cf.eduapp.model.PersonalInfo;
+import gr.aueb.cf.eduapp.model.Region;
+import gr.aueb.cf.eduapp.model.Role;
+import gr.aueb.cf.eduapp.model.Teacher;
+import gr.aueb.cf.eduapp.model.User;
+import gr.aueb.cf.eduapp.repository.PersonalInfoRepository;
+import gr.aueb.cf.eduapp.repository.RegionRepository;
+import gr.aueb.cf.eduapp.repository.RoleRepository;
+import gr.aueb.cf.eduapp.repository.TeacherRepository;
+import gr.aueb.cf.eduapp.repository.UserRepository;
 import gr.aueb.cf.eduapp.specification.TeacherSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,14 +32,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.resilience.annotation.Retryable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -186,13 +198,6 @@ public class TeacherServiceImpl implements ITeacherService {
     }
 
     @Override
-    @Retryable(
-            includes = {IOException.class, HttpServerErrorException.class},
-            maxRetries = 2,
-            delay = 2000,
-            multiplier = 2,
-            maxDelay = 10000
-    )
     @Transactional(rollbackFor = EntityNotFoundException.class)
     @PreAuthorize("hasAuthority('UPLOAD_OWN_AMKA_FILE') and @securityService.isOwnTeacherProfile(#uuid, authentication)")
     public void saveAmkaFile(UUID uuid, MultipartFile amkaFile)
@@ -240,7 +245,7 @@ public class TeacherServiceImpl implements ITeacherService {
             personalInfo.addAmkaFile(attachment);
             teacherRepository.save(teacher);
             log.info("Attachment for teacher with uuid={} saved", uuid);
-        } catch (IOException | HttpServerErrorException e) {
+        } catch (IOException e) {
             throw new FileUploadException("TeacherAmka", "Error saving attachment for teacher with uuid=" + uuid, e);
         }
     }
