@@ -84,18 +84,6 @@ public class UserServiceImpl implements IUserService {
     @Override
     @PreAuthorize("hasAuthority('VIEW_USER')")
     @Transactional(readOnly = true)
-    public UserReadOnlyDTO getUserByUUID(UUID uuid) throws EntityNotFoundException {
-
-        User user = userRepository.findByUuid(uuid)
-                .orElseThrow(() -> new EntityNotFoundException("User", "User with uuid=" + uuid + " not found"));
-
-        log.debug("User with uuid={} found successfully", uuid);
-        return mapper.mapToUserReadOnlyDTO(user);
-    }
-
-    @Override
-    @PreAuthorize("hasAuthority('VIEW_USER')")
-    @Transactional(readOnly = true)
     public UserReadOnlyDTO getUserByUUIDDeletedFalse(UUID uuid) throws EntityNotFoundException {
 
         User user = userRepository.findByUuidAndDeletedFalse(uuid)
