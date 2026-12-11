@@ -55,6 +55,12 @@ public class User extends AbstractEntity implements UserDetails {
     @Column(name = "temporary_password_expires_at", columnDefinition = "TIMESTAMPTZ")
     private Instant temporaryPasswordExpiresAt;
 
+    @Column(nullable = false)
+    private int failedLoginAttempts;
+
+    @Column(name = "locked_until", nullable = true, columnDefinition = "TIMESTAMPTZ")
+    private Instant lockedUntil;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
@@ -78,7 +84,7 @@ public class User extends AbstractEntity implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return lockedUntil == null || lockedUntil.isBefore(Instant.now());
     }
 
     @Override
