@@ -23,7 +23,7 @@ public interface ITeacherService {
 
     TeacherReadOnlyDTO deleteTeacherByUUID(UUID uuid) throws EntityNotFoundException;
 
-    TeacherReadOnlyDTO getTeacherByUUIDDeletedFalse(UUID uuid) throws EntityNotFoundException;
+    TeacherReadOnlyDTO getTeacherByUUID(UUID uuid) throws EntityNotFoundException;
 
     Page<TeacherReadOnlyDTO> getTeachersPaginatedFiltered(Pageable pageable, TeacherFilters filters)
             throws EntityNotFoundException;

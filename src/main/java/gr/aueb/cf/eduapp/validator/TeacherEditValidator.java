@@ -21,7 +21,7 @@ public class TeacherEditValidator {
     public void validate(UUID uuid, TeacherUpdateDTO teacherUpdateDTO, Errors errors)
             throws EntityNotFoundException {
 
-        TeacherReadOnlyDTO readOnlyDTO = teacherService.getTeacherByUUIDDeletedFalse(uuid);
+        TeacherReadOnlyDTO readOnlyDTO = teacherService.getTeacherByUUID(uuid);
 
         if (!readOnlyDTO.vat().equals(teacherUpdateDTO.vat())) {
             if (teacherService.existsByVat(teacherUpdateDTO.vat())) {
