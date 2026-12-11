@@ -48,6 +48,12 @@ public class UserServiceImpl implements IUserService {
     @Value("${app.security.temporary-password-validity-hours}")
     private long temporaryPasswordValidityHours;
 
+    @Value("${app.security.max-unsuccessful-attempts}")
+    private int maxUnsuccessfulAttempts;
+
+    @Value("${app.security.lock-duration-in-mins}")
+    private int lockDurationInMins;
+
     @Override
     @Transactional(rollbackFor = {EntityAlreadyExistsException.class, EntityInvalidArgumentException.class})
     public UserReadOnlyDTO saveUser(UserInsertDTO userInsertDTO)
@@ -159,6 +165,36 @@ public class UserServiceImpl implements IUserService {
     @Transactional(readOnly = true)
     public boolean existsByEmail(String email) {
         return userRepository.existsByEmail(email);
+    }
+
+    @Override
+    @Transactional
+    public void recordFailedLogin(String username) {
+
+        userRepository.findByUsername(username).ifPresent(user -> {
+
+            user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);
+
+            if (user.getFailedLoginAttempts() >= maxUnsuccessfulAttempts) {
+                user.setLockedUntil(Instant.now().plus(lockDurationInMins, ChronoUnit.MINUTES));
+                user.setFailedLoginAttempts(0);
+                log.warn("User with uuid={} locked for {} minutes after repeated failed logins", user.getUuid(), lockDurationInMins);
+            }
+
+            userRepository.save(user);
+        });
+    }
+
+    @Override
+    @Transactional
+    public void resetFailedLogins(String username) {
+
+        userRepository.findByUsername(username).ifPresent(user -> {
+
+            user.setFailedLoginAttempts(0);
+            user.setLockedUntil(null);
+            userRepository.save(user);
+        });
     }
 
     private void issueTemporaryPassword(User user) {
