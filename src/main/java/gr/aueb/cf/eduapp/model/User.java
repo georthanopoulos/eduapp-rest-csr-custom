@@ -61,6 +61,12 @@ public class User extends AbstractEntity implements UserDetails {
     @Column(name = "locked_until", nullable = true, columnDefinition = "TIMESTAMPTZ")
     private Instant lockedUntil;
 
+    @Column(nullable = false)
+    private boolean mfaEnabled;
+
+    @Column(nullable = true, length = 255)
+    private String totpSecret;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
@@ -70,7 +76,7 @@ public class User extends AbstractEntity implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        Set<GrantedAuthority> grantedAuthorities =  new HashSet<>();
+        Set<GrantedAuthority> grantedAuthorities = new HashSet<>();
         grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
         role.getCapabilities()
                 .forEach(capability -> grantedAuthorities.add(new SimpleGrantedAuthority(capability.getName())));
