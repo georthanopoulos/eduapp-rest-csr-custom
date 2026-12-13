@@ -201,7 +201,6 @@ public class UserRestController {
             @ApiResponse(
                     responseCode = "400",
                     description = "Invalid UUID format"
-                    // TODO: verify the response body format during Swagger testing, then add @Content(schema = ...)
             ),
             @ApiResponse(
                     responseCode = "401",
