@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
+import java.time.Duration;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.function.Function;
@@ -23,17 +24,34 @@ public class JwtService {
     @Value("${app.security.jwt-expiration}")
     private long jwtExpiration;
 
+    @Value("${app.security.mfa-token-validity-minutes}")
+    private long mfaTokenValidityMinutes;
+
     public String generateToken(String username, String role) {
         var claims = new HashMap<String, Object>();
-//        claims.put("sub", username);
         claims.put("role", role);
+        claims.put("type", "access");
         return Jwts
                 .builder()
-                .setIssuer("https://api.codingfactory.gr")
                 .setClaims(claims)
+                .setIssuer("https://api.codingfactory.gr")
                 .setSubject(username)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
+                .signWith(getSignInKey(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    public String generateMfaToken(String username) {
+        var claims = new HashMap<String, Object>();
+        claims.put("type", "mfa");
+        return Jwts
+                .builder()
+                .setClaims(claims)
+                .setIssuer("https://api.codingfactory.gr")
+                .setSubject(username)
+                .setIssuedAt(new Date(System.currentTimeMillis()))
+                .setExpiration(new Date(System.currentTimeMillis() + Duration.ofMinutes(mfaTokenValidityMinutes).toMillis()))
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -84,5 +102,13 @@ public class JwtService {
     private Key getSignInKey() {
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
         return Keys.hmacShaKeyFor(keyBytes);
+    }
+
+    public boolean isAccessToken(String token) {
+        return "access".equals(getStringClaim(token, "type"));
+    }
+
+    public boolean isMfaToken(String token) {
+        return "mfa".equals(getStringClaim(token, "type"));
     }
 }
