@@ -44,6 +44,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         jwt = authorizationHeader.substring(7);
         try {
+
+            if (!jwtService.isAccessToken(jwt)) {
+                throw new BadCredentialsException("Invalid token type");
+            }
+
             username = jwtService.extractSubject(jwt);
 
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
