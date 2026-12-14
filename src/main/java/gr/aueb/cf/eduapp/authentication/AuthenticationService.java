@@ -32,12 +32,23 @@ public class AuthenticationService {
             userService.recordFailedLogin(dto.username());
             throw e;
         }
-        userService.resetFailedLogins(dto.username());
 
         User user = (User) authentication.getPrincipal();
+
+        if (user.isMfaEnabled()) {
+            String mfaToken = jwtService.generateMfaToken(authentication.getName());
+
+            log.info("MFA required for user with uuid={}", user.getUuid());
+
+            return new AuthenticationResponseDTO(
+                    null, user.isMustChangePassword(), user.getUuid().toString(), true, mfaToken);
+        }
+
+        userService.resetFailedLogins(dto.username());
+
         String token = jwtService.generateToken(authentication.getName(), user.getRole().getName());
 
         log.info("The login for the user with uuid={} was successful", user.getUuid());
-        return new AuthenticationResponseDTO(token, user.isMustChangePassword(), user.getUuid().toString());
+        return new AuthenticationResponseDTO(token, user.isMustChangePassword(), user.getUuid().toString(), false, null);
     }
 }
