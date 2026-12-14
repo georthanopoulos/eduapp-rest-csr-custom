@@ -4,6 +4,7 @@ import gr.aueb.cf.eduapp.authentication.AuthenticationService;
 import gr.aueb.cf.eduapp.core.exceptions.ValidationException;
 import gr.aueb.cf.eduapp.dto.AuthenticationRequestDTO;
 import gr.aueb.cf.eduapp.dto.AuthenticationResponseDTO;
+import gr.aueb.cf.eduapp.dto.MfaVerifyRequestDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +31,17 @@ public class AuthRestController {
         }
 
         AuthenticationResponseDTO responseDTO = authenticationService.authenticate(dto);
+        return ResponseEntity.ok(responseDTO);
+    }
+
+    @PostMapping("/mfa/verify")
+    public ResponseEntity<AuthenticationResponseDTO> verifyMfa(
+            @Valid @RequestBody MfaVerifyRequestDTO dto,
+            BindingResult bindingResult) throws ValidationException {
+        if (bindingResult.hasErrors()) {
+            throw new ValidationException("MFA", "«Invalid MFA verification data", bindingResult);
+        }
+        AuthenticationResponseDTO responseDTO = authenticationService.verifyMfa(dto);
         return ResponseEntity.ok(responseDTO);
     }
 }
