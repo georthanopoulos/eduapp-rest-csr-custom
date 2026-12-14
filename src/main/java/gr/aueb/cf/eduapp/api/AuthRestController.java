@@ -39,7 +39,7 @@ public class AuthRestController {
             @Valid @RequestBody MfaVerifyRequestDTO dto,
             BindingResult bindingResult) throws ValidationException {
         if (bindingResult.hasErrors()) {
-            throw new ValidationException("MFA", "«Invalid MFA verification data", bindingResult);
+            throw new ValidationException("MFA", "Invalid MFA verification data", bindingResult);
         }
         AuthenticationResponseDTO responseDTO = authenticationService.verifyMfa(dto);
         return ResponseEntity.ok(responseDTO);
