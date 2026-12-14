@@ -53,6 +53,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(req -> req
                         .requestMatchers(HttpMethod.POST, "/api/v1/users").hasAuthority("MANAGE_USERS")
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/authenticate").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/mfa/verify").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/teachers").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/teachers/{uuid}/amka-file").hasAuthority("UPLOAD_OWN_AMKA_FILE")
                         .requestMatchers("/api/v1/eligible/**").hasAuthority("VIEW_TEACHER_REPORT")
